@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>El Impostor</title>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <h1>Juego: El Impostor</h1>
+  <input id="room" placeholder="Código de sala">
+  <button onclick="joinRoom()">Unirse</button>
+  <button onclick="startGame()">Iniciar Juego</button>
+  <p id="status">Jugadores en sala: 0</p>
+  <p id="role"></p>
+
+  <script>
+    const socket = io();
+    let currentRoom = null;
+
+    function joinRoom() {
+      const room = document.getElementById("room").value;
+      currentRoom = room;
+      socket.emit("joinRoom", room);
+    }
+
+    function startGame() {
+      if (currentRoom) {
+        socket.emit("startGame", currentRoom);
+      }
+    }
+
+    socket.on("updatePlayers", (count) => {
+      document.getElementById("status").innerText = "Jugadores en sala: " + count;
+    });
+
+    socket.on("role", (word) => {
+      document.getElementById("role").innerText = "Tu palabra es: " + word;
+    });
+  </script>
+</body>
+</html>
